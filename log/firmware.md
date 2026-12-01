@@ -8,6 +8,13 @@ yo i might have procrastinated a bit.
 
 > After creating the project in STM32CubeMX, be sure to set the Toolchain/IDE to CMake as that is what we will be using. You could also just use Make ig.
 
+> I adapted the contents of the following two tutorials to work for this project specifically; In order to prove understanding, I have kept this logbook to explain my thought process: [How to use FDCAN | ST Community](https://community.st.com/stm32-mcus-60/how-to-use-fdcan-to-create-a-simple-communication-with-a-basic-filter-132821), [CAN Loopback Mode + Filter Setup | ControllersTech](https://www.youtube.com/watch?v=JfWlIY0zAIc&list=PLfIJKC1ud8giLEQkbv5K1iwSzfbpdpGjD&index=34).
+
+> For future projects peripheral config should actually be split up into different files (espeically if there are a lot of peripherals being used). We can achieve this by going under the Project Manager > Code Generator > Generated files and toggle `Generate peripheral initialization as a pair of '.c/.h' files per peripheral`. I've opted to not do this until I get more comfortable working with STM32's however.
+
 I enabled `FDCAN1` on the MCU (STM32H533RE) and set the `Frame Format` to `FD mode with BitRate Switching`. This project could be pretty easily completed in `Classic mode` (as we're only transmitting a small amount of basic data) but I think they told us to use FD so that's what I'm doing here. All other settings including the `Clock Divider`, `Mode`, `Nominal Baud Rate`, etc. were left as is (I didn't feel like messing with them for now, default setting should be sufficient). `FDCAN1 Interrupt 0` and `FDCAN1 Interrupt 1` were enabled in the NVIC Settings tab for `FDCAN1`.
 
-> We could enable `Loopback mode` on the MCU if we want to test it. For now I have left this disabled but we can enable it later if desired. See [this link](https://community.st.com/stm32-mcus-60/guide-to-can-bxcan-can2-0-configuration-in-loop-back-mode-on-stm32-mcus-146788) for more.
+> We could enable `Loopback mode` on the MCU if we want to test it. For now I have left this disabled but we can enable it later if desired. See [this link](https://community.st.com/stm32-mcus-60/guide-to-can-bxcan-can2-0-configuration-in-loop-back-mode-on-stm32-mcus-146788) for more. If we do use loopback, we should be able to simply short the `CANH` and `CANL` lines together with a 120 ohm resistor.
+
+> After adjusting these settings STM32CubeMX asked if it could automatically resolve some clock errors that if found under the `Clock Configuration` tab. I let it do so; I am unsure of what it changed but I trust my boi CubeMX.
+

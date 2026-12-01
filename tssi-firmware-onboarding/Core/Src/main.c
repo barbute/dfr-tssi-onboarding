@@ -210,8 +210,6 @@ static void MX_FDCAN1_Init(void)
   }
   /* USER CODE BEGIN FDCAN1_Init 2 */
 
-  // TODO Put filter conf here
-
   /* USER CODE END FDCAN1_Init 2 */
 
 }
