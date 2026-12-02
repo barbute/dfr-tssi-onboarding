@@ -19,3 +19,12 @@ I enabled `FDCAN1` on the MCU (STM32H533RE) and set the `Frame Format` to `FD mo
 > After adjusting these settings STM32CubeMX asked if it could automatically resolve some clock errors that if found under the `Clock Configuration` tab. I let it do so; I am unsure of what it changed but I trust my boi CubeMX.
 
 # 2026-12-01
+
+I started by adding some basic constants for CAN.
+
+I then went on to setup the on-board user LED, push-button, and a UART communication channel. These are purely for debugging purposes and the code should probably be removed if this were to go into prod. I mostly followed [this tutorial](https://community.st.com/stm32-mcus-60/how-to-use-register-callbacks-in-stm32-119508) for the specific UART settings as well as my notes from the onboarding. Note that I changed the onboard HCLK speed to 250 MHz to use a 1 second time base with the UART settings that the tutorial specified. This caused CubeMX to update a few other clock settings automatically.
+
+I also went ahead and setup a timer (`TIM2`) to prep for creating the WDT.
+
+> questions
+> 1. Do I need to enable the `TIM2 global interrupt` in the NVIC interrupt table?
