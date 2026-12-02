@@ -26,5 +26,22 @@ I then went on to setup the on-board user LED, push-button, and a UART communica
 
 I also went ahead and setup a timer (`TIM2`) to prep for creating the WDT.
 
+For now I've basically setup the tutorial's code; I'll probably have to make some stupid changes later but that's a future me problem (like idek what the hell the timer is doing, i probably don't even need it for the WDT lowk).
+
+I have no idea if the UART setup is correct since I don't have a board to test on.
+
 > questions
 > 1. Do I need to enable the `TIM2 global interrupt` in the NVIC interrupt table?
+
+# 2026-12-02
+
+ahahhahahahhahahh
+
+for building I decided to use CMake instead of Make. Had some trouble with getting it to work (IE idk how to use it and was being dumb instead of reading the docs).
+
+Basically for building:
+1. Check that the CMake preset file generated (by CubeMX): `cmake --list-presets`
+2. If so set the preset to Debug `cmake --preset Debug`
+3. Build the project: `cmake --build build/Debug`
+   1. I spent like 20 mins on this part lmao I didn't realize the the preset generated it's own directory under `build/`. I was genuinely so confused as to why `CMakeCache.txt` was missing; note that we can find files that match that name with the command `find . -name CMakeCache.txt` in the future
+4. Deploy the `.elf` file to the STM:
