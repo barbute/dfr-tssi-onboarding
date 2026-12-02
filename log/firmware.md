@@ -18,3 +18,4 @@ I enabled `FDCAN1` on the MCU (STM32H533RE) and set the `Frame Format` to `FD mo
 
 > After adjusting these settings STM32CubeMX asked if it could automatically resolve some clock errors that if found under the `Clock Configuration` tab. I let it do so; I am unsure of what it changed but I trust my boi CubeMX.
 
+# 2026-12-01

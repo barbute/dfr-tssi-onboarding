@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -44,7 +44,18 @@
 FDCAN_HandleTypeDef hfdcan1;
 
 /* USER CODE BEGIN PV */
+const uint32_t DEVICE_ID = 0x00000045; // CAN ID
 
+// TODO determine input PIN IDs (see proj brief)
+
+// technically we don't even need rx for this proj since we're only a 
+// transmitter but might as well set it up lol
+FDCAN_RxHeaderTypeDef rx_header;
+// 8 bytes for now. we are going to try to use FD but we'll keep it same as 
+// normal CAN for the time being in case we want to drop it
+uint8_t RxData[8]; 
+FDCAN_TxHeaderTypeDef tx_header;
+uint8_t TxData[8];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
