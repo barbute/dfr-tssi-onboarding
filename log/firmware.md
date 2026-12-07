@@ -69,3 +69,17 @@ both pins are set to `EXTI` mode w/ rising edge trigger detection.
 note that when an interupt is fired, all that happens in the CB func is that I set a state flag that says the interrupt has been fired and save the data. the CAN transmission happens in the main while loop (b/c doing a whole CAN transmission in an interrupt CB is dumb)
 
 > NOTE what data do I need to send over the CAN line?? idk for now i'll just include a message in the data ig
+
+i'll write the full CAN protocol in the main README of this project.
+
+okay so figuring out the WDT timings are kinda whack, the formulas are:
+
+```
+tick = 4096 × prescaler / PCLK
+timeout = tick × (reload − 63)
+```
+
+after some computations, the best timeout window that seemed reasonable (that I could also achieve with a 250 MHz HCLK) was 14 -> 33.5 ms so that's what I decided to go for.
+
+> NOTE I still have some confusion about how all of these timings work and what variables aeffect what. Also, since this is a safety-critical system we should probably have used the IWDG since it's clocked independent of the main clock but idk this should (in theory) be fine since we should only have to reset the device if there's a software issue that takes longer than ~20 ms to resolve
+
