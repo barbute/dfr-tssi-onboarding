@@ -61,6 +61,10 @@ void Error_Handler(void);
 #define BLUE_BTN_GPIO_Port GPIOC
 #define GREEN_LED_Pin GPIO_PIN_5
 #define GREEN_LED_GPIO_Port GPIOA
+#define BMS_FAULT_INPUT_Pin GPIO_PIN_4
+#define BMS_FAULT_INPUT_GPIO_Port GPIOC
+#define IMD_FAULT_INPUT_Pin GPIO_PIN_5
+#define IMD_FAULT_INPUT_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 

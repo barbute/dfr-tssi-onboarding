@@ -54,3 +54,18 @@ okay so basically i might be cooked lets see if we can acc finish this proj in t
 
 alr so as it turns out per [this article](https://wiki.st.com/stm32mcu/wiki/Getting_started_with_WDG) i legit don't even need `TIM2` to implement my own WDT. Basically I just gotta enable it in CubeMX and just refresh the 7-bit downcounter every loopcycle (pet the dawg). i'll implement this later as I want to do this only after I have successfully transmitted a CAN frame (also it seems p ez). Also for now i'm not going to remove `TIM2` since it seems chill where it is (might wanna use it for debugging later we'll see).
 
+also I added the CAN config like on thursday but forgor to commit it so doing that rn
+
+we have two faults we need to be aware of: `BMS_FAULT` and a `IMD_FAULT`. We'll use one input pin for each:
+- `PC4` - `BMS_FAULT` - name: `BMS_FAULT_INPUT`
+- `PC5` - `IMD_FAULT` - name: `IMD_FAULT_INPUT`
+
+I used [this article](https://wiki.st.com/stm32mcu/wiki/Getting_started_with_EXTI) to configure `EXTI` for the pins.
+
+both pins are set to `EXTI` mode w/ rising edge trigger detection.
+
+> TODO I don't think these are the actually input pins that were configured for PCB2, however it is trivial to change them since all that needs to be done is rename the correct pins to the names specified above and regenerate the code (the pin's "User Label")
+
+note that when an interupt is fired, all that happens in the CB func is that I set a state flag that says the interrupt has been fired and save the data. the CAN transmission happens in the main while loop (b/c doing a whole CAN transmission in an interrupt CB is dumb)
+
+> NOTE what data do I need to send over the CAN line?? idk for now i'll just include a message in the data ig

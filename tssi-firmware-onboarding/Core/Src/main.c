@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
+#include <stdbool.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -50,7 +51,12 @@ UART_HandleTypeDef huart1;
 /* USER CODE BEGIN PV */
 const uint32_t DEVICE_ID = 0x00000045; // CAN ID
 
-// TODO determine input PIN IDs (see proj brief)
+// prob could also just use bit masking w/ a single fault flag but i come 
+// from java so this is how we do it
+static volatile bool bms_fault_flag = false; // volatile b/c compiler might do 
+                                             // some funny stuff and we odn't 
+                                             // want that
+static volatile bool imd_fault_flag = false;
 
 // technically we don't even need rx for this proj since we're only a 
 // transmitter but might as well set it up lol
@@ -60,6 +66,8 @@ FDCAN_RxHeaderTypeDef rx_header;
 uint8_t rx_data[8]; 
 FDCAN_TxHeaderTypeDef tx_header;
 uint8_t tx_data[8];
+
+static uint8_t heartbeat = 0;
 
 // TODO remove later, prob replace with WDT stuff
 uint8_t test_message[16] = "e\n\r";
@@ -136,12 +144,10 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-    if (period_elapsed == SET)
-    {
-      HAL_UART_Transmit_IT(&huart1, test_message, sizeof(test_message));
-      period_elapsed = RESET;
-    }
+
     /* USER CODE BEGIN 3 */
+    // Sends a frame every cycle (even when no error)
+    Send_CAN_Frame();
   }
   /* USER CODE END 3 */
 }
@@ -404,6 +410,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GREEN_LED_GPIO_Port, &GPIO_InitStruct);
 
+  /*Configure GPIO pins : BMS_FAULT_INPUT_Pin IMD_FAULT_INPUT_Pin */
+  GPIO_InitStruct.Pin = BMS_FAULT_INPUT_Pin|IMD_FAULT_INPUT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
@@ -460,6 +472,59 @@ void User_UartCompleteCallback(UART_HandleTypeDef *huart)
 void User_TIMPeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   period_elapsed = SET;
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  // we would also collect any error data from external sources here and save 
+  // it to a buffer if needed (tho idk what data we need to save in this 
+  // instance other than flagging a fault)
+  if (GPIO_Pin == BMS_FAULT_INPUT_Pin) 
+  {
+    bms_fault_flag = true;
+  }
+  else if (GPIO_Pin == IMD_FAULT_INPUT_Pin) 
+  {
+    imd_fault_flag = true;
+  }
+  else 
+  {
+    __NOP();
+  }
+}
+
+// helper func to keep while loop clean
+void Send_CAN_Frame(void) 
+{
+  tx_data[0] = heartbeat;
+  tx_data[1] = 0x00; // BMS fault: assume all good
+  tx_data[2] - 0x00; // IMD fault: assume all good
+  tx_data[7] = 0x00; // all good message
+
+  if (bms_fault_flag) 
+  {
+    tx_data[1] = 0x01;
+    tx_data[7] = 0x01; // a fault has ocurred (idk just need some extra data)
+  }
+
+  if (imd_fault_flag)
+  {
+    tx_data[2] = 0x01;
+    tx_data[7] = 0x01; // a fault has ocurred (idk just need some extra data)
+  }
+
+  heartbeat = (heartbeat + 1) % 9; // assumes 0 -> 8 inclusive
+
+  if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &tx_header, tx_data) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  else 
+  {
+    // reset fault flags after successful transmission
+    bms_fault_flag = false;
+    imd_fault_flag = false;
+  }
 }
 /* USER CODE END 4 */
 
