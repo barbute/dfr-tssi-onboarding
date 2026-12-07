@@ -88,3 +88,5 @@ after some computations, the best timeout window that seemed reasonable (that I 
 okay so am kinda dumb basicall the CAN frames need to b transmitted at ~10 Hz per the proj brief. I didn't realize it but that's controlled by how often they are sent in the main while loop. we can acctually use `TIM2` that I added for debugging earlier to do this. Basically we'll just enable its interrupt and have it fire every 0.1 s (10 Hz). For configuring my boi TIM I used [this article](https://wiki.st.com/stm32mcu/wiki/Getting_started_with_TIM).
 
 anyways we got it done.
+
+> NOTE I now realize I could have used `FlagStatus` instead of importing `bool` for my fault flags but oh well
