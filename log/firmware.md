@@ -83,3 +83,8 @@ after some computations, the best timeout window that seemed reasonable (that I 
 
 > NOTE I still have some confusion about how all of these timings work and what variables aeffect what. Also, since this is a safety-critical system we should probably have used the IWDG since it's clocked independent of the main clock but idk this should (in theory) be fine since we should only have to reset the device if there's a software issue that takes longer than ~20 ms to resolve
 
+---
+
+okay so am kinda dumb basicall the CAN frames need to b transmitted at ~10 Hz per the proj brief. I didn't realize it but that's controlled by how often they are sent in the main while loop. we can acctually use `TIM2` that I added for debugging earlier to do this. Basically we'll just enable its interrupt and have it fire every 0.1 s (10 Hz). For configuring my boi TIM I used [this article](https://wiki.st.com/stm32mcu/wiki/Getting_started_with_TIM).
+
+anyways we got it done.

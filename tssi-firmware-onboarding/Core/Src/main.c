@@ -90,7 +90,8 @@ static void FDCAN_Config(void);
 
 // TOOD probably remove or rename later after testing
 void User_UartCompleteCallback(UART_HandleTypeDef *huart);
-void User_TIMPeriodElapsedCallback(TIM_HandleTypeDef *htim);
+void User_TIM_CAN_Frame_Callback(TIM_HandleTypeDef *htim);
+void Send_CAN_Frame(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -139,7 +140,7 @@ int main(void)
   FDCAN_Config();
 
   HAL_UART_RegisterCallback(&huart1, HAL_UART_TX_COMPLETE_CB_ID, User_UartCompleteCallback);
-  HAL_TIM_RegisterCallback(&htim2, HAL_TIM_PERIOD_ELAPSED_CB_ID, User_TIMPeriodElapsedCallback);
+  HAL_TIM_RegisterCallback(&htim2, HAL_TIM_PERIOD_ELAPSED_CB_ID, User_TIM_CAN_Frame_Callback);
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
@@ -150,8 +151,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    // Sends a frame every cycle (even when no error)
-    Send_CAN_Frame();
+    // Sends a frame every cycle (10 Hz) (even when no error)
+    if (period_elapsed == SET) {
+      Send_CAN_Frame();
+      period_elapsed = RESET;
+    }
 
     // pet the dawg
     if (HAL_WWDG_Refresh(&hwwdg) != HAL_OK)
@@ -238,7 +242,7 @@ static void MX_FDCAN1_Init(void)
   hfdcan1.Init.ClockDivider = FDCAN_CLOCK_DIV1;
   hfdcan1.Init.FrameFormat = FDCAN_FRAME_FD_BRS;
   hfdcan1.Init.Mode = FDCAN_MODE_NORMAL;
-  hfdcan1.Init.AutoRetransmission = DISABLE;
+  hfdcan1.Init.AutoRetransmission = ENABLE;
   hfdcan1.Init.TransmitPause = DISABLE;
   hfdcan1.Init.ProtocolException = DISABLE;
   hfdcan1.Init.NominalPrescaler = 16;
@@ -315,7 +319,7 @@ static void MX_TIM2_Init(void)
   htim2.Instance = TIM2;
   htim2.Init.Prescaler = 24999;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 9999;
+  htim2.Init.Period = 99999;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
   if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
@@ -509,7 +513,7 @@ void User_UartCompleteCallback(UART_HandleTypeDef *huart)
   HAL_GPIO_TogglePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin);
 }
 
-void User_TIMPeriodElapsedCallback(TIM_HandleTypeDef *htim)
+void User_TIM_CAN_Frame_Callback(TIM_HandleTypeDef *htim)
 {
   period_elapsed = SET;
 }
@@ -538,7 +542,7 @@ void Send_CAN_Frame(void)
 {
   tx_data[0] = heartbeat;
   tx_data[1] = 0x00; // BMS fault: assume all good
-  tx_data[2] - 0x00; // IMD fault: assume all good
+  tx_data[2] = 0x00; // IMD fault: assume all good
   tx_data[7] = 0x00; // all good message
 
   if (bms_fault_flag) 
