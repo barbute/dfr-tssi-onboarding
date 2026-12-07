@@ -17,6 +17,21 @@ The project is organized similar to a [monorepo](https://en.wikipedia.org/wiki/M
 └── README.md
 ```
 
+### CAN frame description
+
+The MCU will transmit a CAN frame at $10 \text{ Hz}$ containing fault status as well as a heartbeat counter (that counts up from 0 to 8 before rolling over abck to 0). Each data portion of the frame is 8 bytes in size; the map for each byte is as follows:
+
+```
+0 : heartbeat (0 -> 8)
+1 : BMS fault (0x00 = good | 0x01 = BMS fault detected)
+2 : IMD fault (0x00 = good | 0x01 = IMD fault detected)
+3 : unused
+4 : unused
+5 : unused
+6 : unused
+7 : Fault msg (0x00 = no faults | 0x01 = fault detected)
+```
+
 ## Getting started
 
 ### Requirements
