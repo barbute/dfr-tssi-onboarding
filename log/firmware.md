@@ -45,3 +45,12 @@ Basically for building:
 3. Build the project: `cmake --build build/Debug`
    1. I spent like 20 mins on this part lmao I didn't realize the the preset generated it's own directory under `build/`. I was genuinely so confused as to why `CMakeCache.txt` was missing; note that we can find files that match that name with the command `find . -name CMakeCache.txt` in the future
 4. Deploy the `.elf` file to the STM:
+
+# 2026-12-06
+
+lock in lock in lock in lock in lock in lock in lock in lock in
+
+okay so basically i might be cooked lets see if we can acc finish this proj in time lmao
+
+alr so as it turns out per [this article](https://wiki.st.com/stm32mcu/wiki/Getting_started_with_WDG) i legit don't even need `TIM2` to implement my own WDT. Basically I just gotta enable it in CubeMX and just refresh the 7-bit downcounter every loopcycle (pet the dawg). i'll implement this later as I want to do this only after I have successfully transmitted a CAN frame (also it seems p ez). Also for now i'm not going to remove `TIM2` since it seems chill where it is (might wanna use it for debugging later we'll see).
+
